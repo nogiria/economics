@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-modal Economics | Rank maker MCQs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-purple: #bc13fe;
+            --deep-space: #0b0118;
+            --lavender: #e6e6fa;
+        }
+
+        body {
+            background-color: var(--deep-space);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .dynamic-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a0b2e 0%, #0b0118 100%);
+            z-index: -1;
+        }
+
+        .glow-orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(188, 19, 254, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-10%, -10%); }
+            to { transform: translate(10%, 10%); }
+        }
+
+        .neon-border {
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+
+        .btn-neon {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            transition: all 0.3s ease;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .btn-neon:hover {
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .option-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .option-card:hover {
+            background: rgba(188, 19, 254, 0.1);
+            border-color: var(--neon-purple);
+        }
+
+        .option-card.selected {
+            background: rgba(0, 242, 255, 0.2);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+        }
+
+        .palette-btn {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .palette-btn.answered { background-color: #059669; color: white; }
+        .palette-btn.current { border: 2px solid var(--neon-blue); }
+        .palette-btn.skipped { background-color: #374151; }
+
+        #timer {
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="dynamic-bg">
+        <div class="glow-orb" style="top: 10%; left: 10%;"></div>
+        <div class="glow-orb" style="bottom: 10%; right: 10%; animation-delay: -5s;"></div>
+    </div>
+
+    <div id="app" class="max-w-6xl mx-auto p-4 md:p-8 min-h-screen flex flex-col">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-purple-500">
+                Pre-modal Economics | Rank maker MCQs
+            </h1>
+            <p class="text-lavender/60 tracking-widest text-sm uppercase">Curated by Karun Madhav S.</p>
+            
+            <div class="mt-6 flex justify-between items-center glass-card p-4 neon-border">
+                <div class="flex items-center gap-2">
+                    <span class="text-cyan-400">Time Remaining:</span>
+                    <span id="timer" class="text-2xl font-mono font-bold">40:00</span>
+                </div>
+                <div class="text-purple-400 font-bold">
+                    Q: <span id="current-q-num">1</span>/40
+                </div>
+            </div>
+        </header>
+
+        <main id="exam-container" class="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-grow">
+            <div class="lg:col-span-3">
+                <div id="question-box" class="glass-card p-6 min-h-[420px] flex flex-col justify-between">
+                    <div>
+                        <div id="source-tag" class="text-xs text-cyan-400 mb-2 font-mono uppercase opacity-70"></div>
+                        <h2 id="question-text" class="text-lg md:text-xl leading-relaxed mb-8 whitespace-pre-wrap"></h2>
+                        <div id="options-container" class="space-y-3"></div>
+                    </div>
+                    
+                    <div class="flex justify-between mt-8">
+                        <button id="prev-btn" class="px-6 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition">Previous</button>
+                        <button id="finish-btn" class="px-6 py-2 rounded-lg bg-red-900/50 hover:bg-red-800 transition border border-red-500 text-red-200">Finish Exam</button>
+                        <button id="next-btn" class="px-8 py-2 rounded-lg btn-neon font-bold">Next Question</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="glass-card p-4">
+                    <h3 class="text-sm font-bold text-lavender/50 mb-4 uppercase">Question Palette</h3>
+                    <div id="palette-grid" class="grid grid-cols-5 gap-2"></div>
+                    <div class="mt-6 space-y-2 text-xs">
+                        <div class="flex items-center gap-2"><div class="w-3 h-3 bg-emerald-600 rounded"></div> Answered</div>
+                        <div class="flex items-center gap-2"><div class="w-3 h-3 bg-gray-700 rounded"></div> Not Answered</div>
+                        <div class="flex items-center gap-2"><div class="w-3 h-3 border border-cyan-400 rounded"></div> Current</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="results-container" class="hidden glass-card p-8 max-w-4xl mx-auto w-full">
+            <h2 class="text-4xl font-bold text-center mb-8 text-cyan-400">Final Scorecard</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+                    <div class="text-3xl font-bold text-purple-400" id="res-score">0</div>
+                    <div class="text-xs text-gray-400 uppercase">Total Score</div>
+                </div>
+                <div class="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+                    <div class="text-3xl font-bold text-cyan-400" id="res-percent">0%</div>
+                    <div class="text-xs text-gray-400 uppercase">Accuracy</div>
+                </div>
+                <div class="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+                    <div class="text-3xl font-bold" id="res-attempted">0</div>
+                    <div class="text-xs text-gray-400 uppercase">Attempted</div>
+                </div>
+                <div class="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+                    <div class="text-3xl font-bold text-orange-400" id="res-skipped">0</div>
+                    <div class="text-xs text-gray-400 uppercase">Skipped</div>
+                </div>
+            </div>
+
+            <div class="mb-4 flex justify-between items-end">
+                <h3 class="text-xl font-bold text-lavender">Review Summary</h3>
+                <span id="res-time-spent" class="text-xs opacity-60"></span>
+            </div>
+            
+            <div id="review-list" class="max-h-[400px] overflow-y-auto space-y-4 pr-2 border-t border-white/10 pt-4"></div>
+            
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="btn-neon px-8 py-3 rounded-full font-bold">Re-attempt Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "A large MNC from the US designs its products in Research Centers in the USA, manufactures components in China, and gets the products assembled in Mexico and Eastern Europe. Why does it spread production across countries?",
+                o: ["To avoid environmental laws in the USA", "To benefit from proximity to global markets and low-cost production", "Because no single country can produce all parts", "To help the development of poor nations"],
+                a: 1,
+                s: "CBSE 2024-25 Curriculum Focus"
+            },
+            {
+                q: "In the context of 'Sustainability', if a resource is renewable but is used faster than it is replenished (e.g., groundwater), it leads to:",
+                o: ["Net Increase in Capital", "Environmental Degradation and Future Scarcity", "Equitable Distribution", "Technological advancement"],
+                a: 1,
+                s: "CBSE Sample Paper 2024 Competency"
+            },
+            {
+                q: "Why is the Tertiary sector growing rapidly in India despite not generating as much employment as the Primary sector?",
+                o: ["Because of the high demand for basic services like hospitals and education", "Because people prefer desk jobs", "Because the primary sector is banned by the government", "Because the secondary sector has collapsed"],
+                a: 0,
+                s: "CBSE Board Previous Year Rank Maker"
+            },
+            {
+                q: "Assertion (A): Money eliminates the need for double coincidence of wants.\nReason (R): It acts as an intermediate in the exchange process.",
+                o: ["Both A and R are true and R is correct explanation", "Both A and R are true but R is NOT correct explanation", "A is true, R is false", "A is false, R is true"],
+                a: 0,
+                s: "CBSE 2023 Set 1"
+            },
+            {
+                q: "Which of the following describes a 'Debt Trap' accurately for a small farmer?",
+                o: ["Earning huge profits from cash crops", "Borrowing for investment and repaying on time", "Taking a new loan to repay an old one after crop failure", "Getting a government subsidy"],
+                a: 2,
+                s: "NCERT Chapter 3 - Tricky Logic"
+            },
+            {
+                q: "The Reserve Bank of India (RBI) ensures that banks maintain a 'Cash Reserve Ratio' (CRR). What is the primary reason for this?",
+                o: ["To make sure the RBI has enough money", "To ensure liquidity for depositors who might withdraw cash", "To lend to foreign countries", "To increase interest rates"],
+                a: 1,
+                s: "CBSE One-Word Answer (MCQ Format)"
+            },
+            {
+                q: "In a Self Help Group (SHG), the liability of the loan is usually taken by:",
+                o: ["The Individual Member", "The Bank", "The entire Group collectively", "A local moneylender"],
+                a: 2,
+                s: "CBSE 2022 Term 2"
+            },
+            {
+                q: "What does 'Liberalisation' of foreign trade involve?",
+                o: ["Increasing custom duties to stop imports", "Removing trade barriers and restrictions set by the government", "Nationalizing all foreign companies", "Closing borders for international travel"],
+                a: 1,
+                s: "CBSE 2024 Syllabus Focus"
+            },
+            {
+                q: "If an economy moves from being primarily agricultural to industrial and then service-oriented, this is known as:",
+                o: ["Globalisation", "Structural Transformation", "Liberalisation", "Stagnation"],
+                a: 1,
+                s: "HOTS Question"
+            },
+            {
+                q: "The Human Development Index (HDI) ignores which of the following while ranking countries?",
+                o: ["Life Expectancy", "Per Capita Income", "Literacy Rate", "Military Strength"],
+                a: 3,
+                s: "CBSE 2021 Previous Year"
+            },
+            {
+                q: "A worker in a cloth mill in an 'Unorganised Sector' usually faces:",
+                o: ["Fixed working hours", "Paid leaves and medical benefits", "Low wages and no job security", "Regular increments"],
+                a: 2,
+                s: "CBSE 2020 Case-Based"
+            },
+            {
+                q: "What is the 'Intermediate Good' in the production of a shirt?",
+                o: ["The Cotton Yarn", "The Final Shirt in the showroom", "The consumer who wears it", "The advertising agency"],
+                a: 0,
+                s: "NCERT Concept Check"
+            },
+            {
+                q: "Why do MNCs set up offices and factories in regions where they can get cheap labour and other resources?",
+                o: ["To help the local community", "To minimize cost of production and maximize profit", "To spread their culture", "Because their own country is overpopulated"],
+                a: 1,
+                s: "CBSE 2024 Competency"
+            },
+            {
+                q: "The 'World Trade Organisation' (WTO) aims at:",
+                o: ["Restricting trade between nations", "Protecting only developed countries", "Liberalising international trade and setting rules", "Promoting wars"],
+                a: 2,
+                s: "Standard Board MCQ"
+            },
+            {
+                q: "Which of the following is a 'Formal' source of credit?",
+                o: ["Traders", "Cooperative Societies", "Friends and Relatives", "Moneylenders"],
+                a: 1,
+                s: "CBSE 2019 Board"
+            },
+            {
+                q: "Under MGNREGA 2005, the government guarantees how many days of employment in a year?",
+                o: ["150 days", "365 days", "100 days", "50 days"],
+                a: 2,
+                s: "One-Word Answer (Previous Year)"
+            },
+            {
+                q: "What is the main reason for 'Disguised Unemployment' in the Indian agricultural sector?",
+                o: ["Lack of technology", "More people are engaged than required due to lack of alternative jobs", "Lazy workers", "High wages"],
+                a: 1,
+                s: "Rank Maker Analysis"
+            },
+            {
+                q: "Per Capita Income is also known as:",
+                o: ["National Income", "Average Income", "Net Income", "Gross Income"],
+                a: 1,
+                s: "CBSE 2022 MCQ"
+            },
+            {
+                q: "Collateral is an asset that the ____ owns and uses as a guarantee to a ____.",
+                o: ["Lender, Borrower", "Borrower, Lender", "Government, Bank", "Bank, Customer"],
+                a: 1,
+                s: "NCERT Definition"
+            },
+            {
+                q: "The struggle for 'Fair Globalisation' aims at:",
+                o: ["Ending all trade", "Ensuring that the benefits of globalisation are shared better", "Making MNCs more powerful", "Increasing taxes on the poor"],
+                a: 1,
+                s: "CBSE 2024-25 Syllabus Section"
+            },
+            // Questions 21-40
+            { q: "Which sector provides the base for all other products?", o: ["Secondary", "Tertiary", "Primary", "Information Tech"], a: 2, s: "CBSE Basic" },
+            { q: "A 'Mutual Fund' is generally considered a:", o: ["Primary Sector activity", "Financial Service (Tertiary)", "Manufacturing activity", "None"], a: 1, s: "Application based" },
+            { q: "Body Mass Index (BMI) is calculated by dividing weight by:", o: ["Height", "Square of Height", "Age", "Waist size"], a: 1, s: "CBSE 2021" },
+            { q: "World Development Report is published by:", o: ["IMF", "UNDP", "World Bank", "WTO"], a: 2, s: "General Knowledge Economics" },
+            { q: "In terms of GDP contribution, which sector is currently the largest in India?", o: ["Primary", "Secondary", "Tertiary", "Quaternary"], a: 2, s: "Current Data CBSE" },
+            { q: "What is the primary motive of the Private Sector?", o: ["Social Welfare", "Profit Making", "Security", "Public Service"], a: 1, s: "CBSE 2018" },
+            { q: "Which is a major Trade Barrier?", o: ["Tax on Imports", "Free Trade Agreements", "Low Interest Rates", "High Literacy"], a: 0, s: "CBSE 2022" },
+            { q: "A person working in a government hospital belongs to:", o: ["Private Sector", "Public Sector", "Primary Sector", "Unorganised Sector"], a: 1, s: "Categorization Question" },
+            { q: "Why is credit important for development?", o: ["It increases debt", "It helps in starting or expanding businesses", "It creates inflation", "It helps the rich get richer"], a: 1, s: "Critical Thinking" },
+            { q: "Double Coincidence of Wants means:", o: ["Both parties want to buy the same thing", "Both parties agree to sell and buy each other's commodities", "A bank has two branches", "Double taxation"], a: 1, s: "NCERT Chapter 3" },
+            { q: "Liberalisation was introduced in India in:", o: ["1947", "1991", "2001", "2014"], a: 1, s: "One-Word Fact" },
+            { q: "A situation where too many people are working in a small plot of land is:", o: ["Underemployment", "Seasonal unemployment", "Frictional", "Structural"], a: 0, s: "CBSE 2023" },
+            { q: "What is the currency of the modern global economy (Global unit of account)?", o: ["Gold", "US Dollar", "Special Drawing Rights", "Bitcoin"], a: 1, s: "Advanced Competency" },
+            { q: "Which organization publishes the Human Development Report?", o: ["UNESCO", "UNICEF", "UNDP", "WHO"], a: 2, s: "Standard CBSE Fact" },
+            { q: "An MNC is a company that:", o: ["Produces goods only in one nation", "Owns or controls production in more than one nation", "Has only foreign employees", "Is owned by the UN"], a: 1, s: "Definition Check" },
+            { q: "Net Attendance Ratio is related to:", o: ["Health", "Employment", "Education", "Migration"], a: 2, s: "Development Statistics" },
+            { q: "The value of final goods and services produced in each sector during a year provides the:", o: ["Total Revenue", "Total Profit", "Gross Domestic Product (GDP)", "Net National Product"], a: 2, s: "CBSE 2021" },
+            { q: "Why do rural people prefer informal credit despite high interest?", o: ["Banks are far and require collateral", "Moneylenders are friends", "Informal credit is cheaper", "None of the above"], a: 0, s: "Reasoning Question" },
+            { q: "TISCO is an example of:", o: ["Public Sector", "Private Sector", "Joint Sector", "Cooperative Sector"], a: 1, s: "Sector Identification" },
+            { q: "Investment made by MNCs is called:", o: ["Domestic Investment", "Foreign Investment", "Mutual Fund", "Govt Expenditure"], a: 1, s: "CBSE One-Word" }
+        ];
+
+        let currentQ = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let timeRemaining = 40 * 60; 
+        let timerInterval;
+        const startTime = Date.now();
+
+        function init() {
+            renderPalette();
+            loadQuestion(0);
+            startTimer();
+            
+            document.getElementById('next-btn').onclick = () => {
+                if(currentQ < questions.length - 1) loadQuestion(currentQ + 1);
+            };
+            document.getElementById('prev-btn').onclick = () => {
+                if(currentQ > 0) loadQuestion(currentQ - 1);
+            };
+            document.getElementById('finish-btn').onclick = () => {
+                const unanswered = userAnswers.filter(a => a === null).length;
+                let msg = "Are you sure you want to finish?";
+                if(unanswered > 0) msg += ` You have ${unanswered} unanswered questions.`;
+                if(confirm(msg)) finishExam();
+            };
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                let m = Math.floor(timeRemaining / 60);
+                let s = timeRemaining % 60;
+                document.getElementById('timer').textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+                if(timeRemaining <= 0) finishExam();
+            }, 1000);
+        }
+
+        function loadQuestion(index) {
+            currentQ = index;
+            const q = questions[index];
+            document.getElementById('question-text').textContent = q.q;
+            document.getElementById('source-tag').textContent = q.s;
+            document.getElementById('current-q-num').textContent = index + 1;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.o.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = `option-card glass-card p-4 rounded-xl ${userAnswers[index] === i ? 'selected' : ''}`;
+                div.innerHTML = `<span class="font-bold text-cyan-400 mr-3">${String.fromCharCode(65 + i)}.</span> ${opt}`;
+                div.onclick = () => { userAnswers[currentQ] = i; loadQuestion(currentQ); };
+                container.appendChild(div);
+            });
+            renderPalette();
+            document.getElementById('prev-btn').style.opacity = index === 0 ? "0.5" : "1";
+            document.getElementById('next-btn').textContent = index === questions.length - 1 ? "Finish Review" : "Next Question";
+        }
+
+        function renderPalette() {
+            const grid = document.getElementById('palette-grid');
+            grid.innerHTML = '';
+            questions.forEach((_, i) => {
+                const btn = document.createElement('button');
+                btn.className = `palette-btn ${userAnswers[i] !== null ? 'answered' : 'skipped'} ${i === currentQ ? 'current' : ''}`;
+                btn.textContent = i + 1;
+                btn.onclick = () => loadQuestion(i);
+                grid.appendChild(btn);
+            });
+        }
+
+        function finishExam() {
+            clearInterval(timerInterval);
+            document.getElementById('exam-container').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            
+            let score = 0;
+            let attempted = 0;
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            userAnswers.forEach((ans, i) => {
+                const isCorrect = ans === questions[i].a;
+                if(ans !== null) attempted++;
+                if(isCorrect) score++;
+
+                if(!isCorrect) {
+                    const item = document.createElement('div');
+                    item.className = 'p-4 glass-card border-l-4 ' + (ans === null ? 'border-gray-500' : 'border-red-500');
+                    item.innerHTML = `
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-[10px] font-bold ${ans === null ? 'text-gray-400' : 'text-red-400'}">
+                                ${ans === null ? 'SKIPPED' : 'WRONG'} - QUESTION ${i+1}
+                            </span>
+                        </div>
+                        <p class="text-sm mb-2">${questions[i].q}</p>
+                        <p class="text-xs text-emerald-400">Correct: ${questions[i].o[questions[i].a]}</p>
+                        ${ans !== null ? `<p class="text-xs text-red-400">Your choice: ${questions[i].o[ans]}</p>` : ''}
+                    `;
+                    reviewList.appendChild(item);
+                }
+            });
+
+            const elapsedSecs = (40 * 60) - timeRemaining;
+            const mins = Math.floor(elapsedSecs / 60);
+            const secs = elapsedSecs % 60;
+
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-percent').textContent = Math.round((score / 40) * 100) + '%';
+            document.getElementById('res-attempted').textContent = attempted;
+            document.getElementById('res-skipped').textContent = 40 - attempted;
+            document.getElementById('res-time-spent').textContent = `Total Time: ${mins}m ${secs}s`;
+        }
+
+        init();
+    </script>
+</body>
+</html>
